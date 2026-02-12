@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAONLINE · Jogos do Mengão</title>
+    <!-- Fonte Google (opcional, para aspecto moderno) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #b30c0c 0%, #8a0a0a 100%); /* vermelho forte */
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Efeito de brilho aquático no fundo (ondas vermelho/branco) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(255,255,240,0.15) 0%, transparent 35%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.12) 0%, transparent 40%),
+                        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, 
+                        transparent 2px, transparent 10px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* CONTAINER PRINCIPAL – cor branca com detalhes rubro-negros */
+        .main-container {
+            width: 100%;
+            max-width: 1300px;
+            background: rgba(255, 255, 255, 0.9); /* branco com transparência aquática */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.6);
+            padding: 35px 40px;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            position: relative;
+            z-index: 2;
+            /* aspecto de água: brilho interno e leve distorção */
+            backdrop-filter: blur(12px) saturate(180%);
+        }
+
+        /* CABEÇALHO – vermelho vivo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            background: #e60012; /* vermelho Flamengo */
+            padding: 15px 30px;
+            border-radius: 200px 200px 40px 40px;
+            color: white;
+            box-shadow: 0 8px 0 #9e0b0b, inset 0 2px 5px rgba(255,215,215,0.6);
+            border: 1px solid #fff2f2;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-shadow: 0 4px 0 #990000, 0 8px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 4px 2px rgba(0,0,0,0.2));
+        }
+
+        /* ÁREA DE CADASTRO / USUÁRIO – integrada no visual aquático */
+        .user-area {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 8px 25px;
+            border-radius: 50px;
+            border: 2px solid rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-weight: 600;
+            box-shadow: inset 0 0 12px rgba(255,255,240,0.8), 0 6px 10px rgba(0,0,0,0.2);
+        }
+
+        .user-area .user-icon {
+            background: white;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e60012;
+            font-size: 1.5rem;
+            border: 2px solid #ffb3b3;
+        }
+
+        .btn-cadastro {
+            background: white;
+            border: none;
+            color: #c40000;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 0 #b3b3b3, 0 6px 14px rgba(0,0,0,0.2);
+            border: 1px solid #ffd9d9;
+        }
+
+        .btn-cadastro:hover {
+            background: #fff7f7;
+            transform: scale(1.02);
+            box-shadow: 0 3px 0 #b3b3b3, 0 10px 20px rgba(255,80,80,0.4);
+        }
+
+        /* MENSAGEM DE BOAS-VINDAS (usuário logado) */
+        .welcome-msg {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid white;
+            font-size: 1.1rem;
+            display: none; /* aparece após cadastro */
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-msg i {
+            color: #ffd966;
+        }
+
+        /* MÓDULO DE CADASTRO MODAL (estilo água) */
+        .cadastro-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 245, 245, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 35px 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 0 30px rgba(255,100,100,0.5);
+            border: 3px solid rgba(255,255,255,0.9);
+            z-index: 1000;
+            color: #8a0a0a;
+        }
+
+        .cadastro-modal.active {
+            display: block;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            color: #b30c0c;
+            font-size: 1.8rem;
+            font-weight: 700;
+            border-bottom: 3px solid #ff9999;
+            padding-bottom: 10px;
+        }
+
+        .modal-header i {
+            background: #e60012;
+            color: white;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .close-btn {
+            background: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #b30c0c;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #a0a0a0;
+            transition: 0.1s;
+        }
+
+        .close-btn:active {
+            box-shadow: 0 1px 0 #a0a0a0;
+            transform: translateY(4px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            color: #990000;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.9);
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.05), 0 0 0 2px #ffc2c2;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.1), 0 0 0 4px #ff8080;
+        }
+
+        .btn-submit {
+            background: #e60012;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 9px 0 #9e0b0b, 0 6px 20px rgba(230,0,18,0.5);
+            transition: 0.07s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1px solid #ffb3b3;
+        }
+
+        .btn-submit:active {
+            box-shadow: 0 3px 0 #9e0b0b;
+            transform: translateY(6px);
+        }
+
+        /* DESTAQUE DO JOGO ESPECÍFICO DO FLAMENGO */
+        .featured-fla {
+            background: linear-gradient(145deg, #ffd9d9, #ffe6e6);
+            border-radius: 70px;
+            margin: 25px 0 35px 0;
+            padding: 30px 35px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 4px solid white;
+            box-shadow: 0 14px 0 #b34747, inset 0 0 30px rgba(255,230,230,0.9);
+            position: relative;
+            /* efeito água */
+            backdrop-filter: blur(10px);
+            background: rgba(255, 240, 240, 0.7);
+        }
+
+        .fla-game-info {
+            flex: 1;
+            color: #a10000;
+        }
+
+        .fla-game-info h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 3px 3px 0 white;
+            letter-spacing: 2px;
+        }
+
+        .fla-game-info p {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 15px 0 20px;
+            color: #740000;
+        }
+
+        .btn-jogar-fla {
+            background: #e60012;
+            border: none;
+            color: white;
+            padding: 18px 45px;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            box-shadow: 0 12px 0 #9e0b0b, 0 10px 25px black;
+            transition: 0.07s;
+            border: 2px solid #ffe6e6;
+        }
+
+        .btn-jogar-fla:active {
+            box-shadow: 0 5px 0 #9e0b0b;
+            transform: translateY(7px);
+        }
+
+        .fla-game-illustration i {
+            font-size: 7rem;
+            color: #cc0000;
+            filter: drop-shadow(6px 12px 0 rgba(150,0,0,0.3));
+        }
+
+        /* GRADE DE JOGOS – BOTÕES REDONDOS, ASPECTO DE ÁGUA */
+        .games-section {
+            margin-top: 20px;
+        }
+
+        .games-title {
+            color: #b30c0c;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(4px);
+            padding: 10px 30px;
+            border-radius: 80px;
+            width: fit-content;
+            border: 2px solid white;
+        }
+
+        .games-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 35px;
+            justify-content: space-evenly;
+        }
+
+        /* BOTÃO REDONDO COM EFEITO WATER / GLASSMORPHISM */
+        .game-btn {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3), 
+                        inset 0 -8px 0 rgba(0,0,0,0.1),
+                        inset 0 12px 20px rgba(255,255,255,0.9),
+                        0 0 0 3px rgba(255,255,255,0.7);
+            border: 2px solid rgba(255,255,255,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #b30000;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: 0.2s;
+            cursor: pointer;
+            gap: 8px;
+            padding: 15px;
+            text-shadow: 0 1px 3px white;
+            /* aspecto molhado/brilhante */
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 5%, rgba(255,200,200,0.4) 80%);
+            border: 3px solid rgba(255,255,255,0.9);
+        }
+
+        .game-btn i {
+            font-size: 3.2rem;
+            color: #cc0000;
+            filter: drop-shadow(0 6px 4px rgba(255,255,255,0.6));
+        }
+
+        .game-btn span {
+            background: rgba(230,0,18,0.85);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: inset 0 1px 4px white;
+            border: 1px solid white;
+        }
+
+        .game-btn:hover {
+            transform: scale(1.1);
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,1) 5%, rgba(255,160,160,0.6) 90%);
+            box-shadow: 0 18px 30px black, inset 0 -5px 0 rgba(0,0,0,0.1), inset 0 12px 25px white;
+        }
+
+        /* SIMULAÇÃO DO JOGO (ESPECÍFICO FLAMENGO) */
+        .jogo-fla-container {
+            background: rgba(0,0,0,0.1);
+            border-radius: 50px;
+            margin-top: 30px;
+            padding: 25px;
+            display: none; /* aparece ao clicar no jogo destaque */
+            backdrop-filter: blur(8px);
+            border: 3px dashed white;
+            color: #8a0a0a;
+        }
+
+        .jogo-fla-container.active {
+            display: block;
+        }
+
+        .fla-minigame {
+            background: white;
+            border-radius: 60px;
+            padding: 30px;
+            text-align: center;
+            color: #c40000;
+        }
+
+        .fla-minigame h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .gol-btn {
+            background: #e60012;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            padding: 15px 40px;
+            border-radius: 70px;
+            margin: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #9e0b0b;
+            transition: 0.05s;
+            font-weight: 800;
+        }
+
+        .gol-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 2px 0 #9e0b0b;
+        }
+
+        .placar {
+            font-size: 1.8rem;
+            background: #222;
+            color: white;
+            padding: 8px 25px;
+            border-radius: 60px;
+            display: inline-block;
+        }
+
+        footer {
+            margin-top: 50px;
+            color: white;
+            text-shadow: 0 2px 4px black;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* responsividade */
+        @media (max-width: 800px) {
+            .main-container { padding: 20px; }
+            .game-btn { width: 140px; height: 140px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- HEADER VERMELHO E BRANCO -->
+        <div class="header">
+            <div class="logo">
+                <h1><i class="fas fa-futbol"></i> FLAONLINE</h1>
+            </div>
+            <div class="user-area" id="userArea">
+                <div class="user-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div id="userStatus">Visitante</div>
+                <button class="btn-cadastro" id="btnAbrirCadastro">
+                    <i class="fas fa-pen"></i> CADASTRAR
+                </button>
+                <div class="welcome-msg" id="welcomeMsg">
+                    <i class="fas fa-smile-wink"></i> <span id="userNameDisplay"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- JOGO ESPECÍFICO DO FLAMENGO (DESTAQUE) -->
+        <div class="featured-fla">
+            <div class="fla-game-info">
+                <h2><i class="fas fa-crown" style="color:#ffd700;"></i> MENGÃO EM CAMPO</h2>
+                <p>Jogo exclusivo: Fla x River – Busca o bi!</p>
+                <button class="btn-jogar-fla" id="btnJogarFlaEspecial">
+                    <i class="fas fa-play"></i> JOGAR AGORA
+                </button>
+            </div>
+            <div class="fla-game-illustration">
+                <i class="fas fa-shield-haltered"></i>
+                <i class="fas fa-futbol" style="font-size: 4rem; margin-left: 10px;"></i>
+            </div>
+        </div>
+
+        <!-- SEÇÃO OUTROS JOGOS – BOTÕES REDONDOS/ÁGUA -->
+        <div class="games-section">
+            <div class="games-title">
+                <i class="fas fa-water"></i> ACERVO RUBRO-NEGRO <i class="fas fa-water"></i>
+            </div>
+            <div class="games-grid">
+                <button class="game-btn">
+                    <i class="fas fa-running"></i>
+                    <span>FLA RACE</span>
+                </button>
+                <button class="game-btn">
+                    <i class="fas fa-basketball"></i>
+                    <span>NBB FLAAA</span>
+                </button>
+                <button class="game-btn">
+                    <i class="fas fa-volleyball"></i>
+                    <span>VÔLEI CRG</span>
+                </button>
+                <button class="game-btn">
+                    <i class="fas fa-chess"></i>
+                    <span>XADREZ NGÃO</span>
+                </button>
+                <button class="game-btn">
+                    <i class="fas fa-gamepad"></i>
+                    <span>FLASH RUBRO</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ÁREA ONDE O JOGO DO FLAMENGO APARECE (ESPECÍFICO) -->
+        <div id="jogoFlamengoContainer" class="jogo-fla-container">
+            <div class="fla-minigame">
+                <h3><i class="fas fa-futbol"></i> DESAFIO DA GÁVEA</h3>
+                <p style="color: black;">Bata o pênalti e faça o gol do título!</p>
+                <button class="gol-btn" id="golBtn"><i class="fas fa-futbol"></i> CHUTAR</button>
+                <div class="placar" id="placarJogo">GOLS: 0</div>
+                <p id="mensagemGol" style="margin-top: 15px; font-weight: bold; color: #008000;"></p>
+            </div>
+        </div>
+        <footer>
+            <span>🇧🇷 SRN - FlaOnline © 2025 • Água, vermelho e paixão</span>
+        </footer>
+    </div>
+
+    <!-- MODAL DE CADASTRO (ÁGUA / VERMELHO / BRANCO) -->
+    <div id="cadastroModal" class="cadastro-modal">
+        <div class="modal-header">
+            <span><i class="fas fa-id-card"></i> CADASTRO RUBRO</span>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <form id="cadastroForm">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Nome completo</label>
+                <input type="text" id="nomeUsuario" placeholder="Ex: Arthur Antunes" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> E-mail</label>
+                <input type="email" id="emailUsuario" placeholder="torcedor@flaonline.com" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Senha</label>
+                <input type="password" id="senhaUsuario" placeholder="Mínimo 4 caracteres" required>
+            </div>
+            <button type="submit" class="btn-submit"><i class="fas fa-check-circle"></i> ENTRAR NA NAÇÃO</button>
+        </form>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ----- ELEMENTOS -----
+            const modal = document.getElementById('cadastroModal');
+            const btnAbrir = document.getElementById('btnAbrirCadastro');
+            const btnFechar = document.getElementById('closeModalBtn');
+            const cadastroForm = document.getElementById('cadastroForm');
+            const userStatus = document.getElementById('userStatus');
+            const welcomeMsg = document.getElementById('welcomeMsg');
+            const userNameSpan = document.getElementById('userNameDisplay');
+            const btnJogarFla = document.getElementById('btnJogarFlaEspecial');
+            const jogoContainer = document.getElementById('jogoFlamengoContainer');
+            const golBtn = document.getElementById('golBtn');
+            const placarJogo = document.getElementById('placarJogo');
+            const mensagemGol = document.getElementById('mensagemGol');
+
+            // ----- ESTADO DO USUÁRIO -----
+            let usuarioLogado = null;  // objeto { nome, email }
+
+            // ----- FUNÇÕES DE CADASTRO/LOGIN (simulação) -----
+            function atualizarInterfaceUsuario() {
+                if (usuarioLogado) {
+                    // Esconde visitante e botão cadastrar, mostra boas vindas
+                    userStatus.style.display = 'none';
+                    document.querySelector('.btn-cadastro').style.display = 'none';
+                    welcomeMsg.style.display = 'flex';
+                    userNameSpan.textContent = usuarioLogado.nome.split(' ')[0] + '!'; // Primeiro nome
+                } else {
+                    userStatus.style.display = 'inline-block';
+                    userStatus.textContent = 'Visitante';
+                    document.querySelector('.btn-cadastro').style.display = 'flex';
+                    welcomeMsg.style.display = 'none';
+                }
+            }
+
+            // Processa cadastro
+            function cadastrarUsuario(nome, email) {
+                // Armazena (simulação)
+                usuarioLogado = {
+                    nome: nome,
+                    email: email
+                };
+                // Salva no localStorage para "lembrar" (opcional)
+                localStorage.setItem('flaonline_user', JSON.stringify(usuarioLogado));
+                atualizarInterfaceUsuario();
+                modal.classList.remove('active');
+            }
+
+            // Verifica se já tem usuário salvo
+            function carregarUsuarioSalvo() {
+                const salvo = localStorage.getItem('flaonline_user');
+                if (salvo) {
+                    try {
+                        usuarioLogado = JSON.parse(salvo);
+                        atualizarInterfaceUsuario();
+                    } catch (e) {}
+                }
+            }
+
+            // ----- EVENTOS DE CADASTRO -----
+            btnAbrir.addEventListener('click', function(e) {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+
+            btnFechar.addEventListener('click', function() {
+                modal.classList.remove('active');
+            });
+
+            // Fechar clicando fora do modal (opcional)
+            window.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+
+            // Submit do formulário de cadastro
+            cadastroForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const nome = document.getElementById('nomeUsuario').value.trim();
+                const email = document.getElementById('emailUsuario').value.trim();
+                const senha = document.getElementById('senhaUsuario').value;
+
+                if (nome && email && senha.length >= 4) {
+                    cadastrarUsuario(nome, email);
+                    // reset form
+                    cadastroForm.reset();
+                } else {
+                    alert('Preencha todos os campos corretamente. A senha deve ter no mínimo 4 caracteres.');
+                }
+            });
+
+            // ----- JOGO ESPECÍFICO DO FLAMENGO (DESTAQUE) -----
+            btnJogarFla.addEventListener('click', function() {
+                jogoContainer.classList.toggle('active');  // mostra o mini game
+                // Se estiver ativo, rolar até ele (opcional)
+                if (jogoContainer.classList.contains('active')) {
+                    jogoContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+            // Mini game: placar de gols
+            let gols = 0;
+            golBtn.addEventListener('click', function() {
+                gols++;
+                placarJogo.textContent = `GOLS: ${gols}`;
+                mensagemGol.textContent = '⚽ GOOOOOOL DO MENGÃO! ⚽';
+                mensagemGol.style.color = '#e60012';
+                // efeito visual rápido
+                golBtn.style.background = '#ffb3b3';
+                setTimeout(() => { golBtn.style.background = '#e60012'; }, 120);
+                if (gols >= 3) {
+                    mensagemGol.innerHTML += ' 🏆 CAMPEÃO!';
+                }
+            });
+
+            // Reinicia o placar se quiser (mas não necessário)
+            // também pode fechar/abrir zera? não, mas vamos deixar acumulativo divertido.
+
+            // ----- BOTÕES DOS OUTROS JOGOS (redondos) – apenas feedback visual -----
+            const botoesJogos = document.querySelectorAll('.game-btn');
+            botoesJogos.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (usuarioLogado) {
+                        alert(`⚽ Vamos nessa, ${usuarioLogado.nome}! Esse jogo está em atualização no Maraca.`);
+                    } else {
+                        alert('🔴 Faça seu cadastro para jogar todos os títulos!');
+                        modal.classList.add('active');
+                    }
+                });
+            });
+
+            // Carrega usuário persistido
+            carregarUsuarioSalvo();
+
+            // Caso o usuário já tenha logado, já mostra bem vindo.
+            // Verifica se não há usuário, mas a interface está correta.
+
+            // Pequeno ajuste: se não houver usuário, welcome msg fica hidden (já está)
+        })();
+    </script>
+
+    <!-- Efeito água adicional: brilho nos botões já está no CSS -->
+</body>
+</html>
